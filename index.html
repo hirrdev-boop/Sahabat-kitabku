@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Kiayi Chat | Ngobrol Bahasa Kitab Fiqih</title>
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Amiri:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #e9e1d0;
+      background-image: radial-gradient(circle at 15% 30%, rgba(180, 140, 100, 0.08) 1.2%, transparent 1.5%);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    /* Chat container */
+    .chat-container {
+      max-width: 900px;
+      width: 100%;
+      height: 90vh;
+      max-height: 750px;
+      background: #fffef7;
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.3), 0 0 0 1px #f2e5cf;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    /* Header dengan gaya kitab */
+    .chat-header {
+      background: #2c241a;
+      color: #f9efdf;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 3px solid #c9aa6f;
+    }
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Amiri', serif;
+    }
+    .header-title i {
+      font-size: 1.6rem;
+      color: #e7c48b;
+    }
+    .header-title h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+    .header-title span {
+      font-size: 0.75rem;
+      background: #4f3e2c;
+      padding: 0.2rem 0.7rem;
+      border-radius: 40px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+    }
+    .kitab-ref {
+      font-size: 0.7rem;
+      background: #3f3222;
+      padding: 0.3rem 0.9rem;
+      border-radius: 40px;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* area pesan */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: #fefaf2;
+    }
+
+    /* bubble */
+    .message {
+      display: flex;
+      flex-direction: column;
+      max-width: 85%;
+      animation: fadeSlide 0.2s ease;
+    }
+    .user-message {
+      align-self: flex-end;
+    }
+    .bot-message {
+      align-self: flex-start;
+    }
+    .bubble {
+      padding: 0.8rem 1.2rem;
+      border-radius: 1.5rem;
+      line-height: 1.45;
+      font-size: 0.92rem;
+      font-weight: 500;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+    }
+    .user-message .bubble {
+      background: #2c5f2d;
+      color: white;
+      border-bottom-right-radius: 0.25rem;
+      background: #1f6d49;
+    }
+    .bot-message .bubble {
+      background: #e9e0cf;
+      color: #2f2a24;
+      border-bottom-left-radius: 0.25rem;
+      border: 1px solid #e2d2b6;
+      font-family: 'Inter', sans-serif;
+    }
+    /* gaya bahasa kitab tambahan */
+    .bot-message .bubble i, .bot-message .bubble em {
+      color: #8b6946;
+    }
+    .message-time {
+      font-size: 0.65rem;
+      margin: 0.2rem 0.5rem;
+      color: #b29878;
+    }
+
+    /* input area */
+    .chat-input-area {
+      padding: 1rem 1.2rem 1.2rem;
+      background: #fff9f0;
+      border-top: 1px solid #ebdfcb;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .chat-input-area input {
+      flex: 1;
+      background: white;
+      border: 1px solid #ddceb2;
+      border-radius: 3rem;
+      padding: 0.8rem 1.2rem;
+      font-size: 0.9rem;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+      transition: 0.2s;
+    }
+    .chat-input-area input:focus {
+      border-color: #b48b44;
+      box-shadow: 0 0 0 2px rgba(180, 130, 60, 0.2);
+    }
+    .chat-input-area button {
+      background: #b47c44;
+      border: none;
+      color: white;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chat-input-area button:hover {
+      background: #8f6038;
+      transform: scale(0.96);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    /* scrollbar */
+    .chat-messages::-webkit-scrollbar {
+      width: 5px;
+    }
+    .chat-messages::-webkit-scrollbar-track {
+      background: #f0e5d4;
+    }
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: #c7ad82;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .message { max-width: 92%; }
+      .bubble { font-size: 0.85rem; }
+      .chat-header h1 { font-size: 1.1rem; }
+    }
+
+    .arabic-sample {
+      font-family: 'Amiri', serif;
+      font-size: 0.9rem;
+      direction: rtl;
+      display: inline-block;
+      margin-top: 6px;
+      color: #7f623e;
+    }
+    .footer-doa {
+      font-size: 0.65rem;
+      text-align: center;
+      background: #f3ecdf;
+      padding: 0.4rem;
+      color: #8b7657;
+    }
+    /* style developer credit */
+    .developer-credit {
+      font-size: 0.7rem;
+      text-align: center;
+      background: #fff6ea;
+      border-top: 1px solid #e6d8c0;
+      padding: 0.4rem;
+      color: #9b7e5c;
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .developer-credit i {
+      color: #c4985a;
+    }
+  </style>
+</head>
+<body>
+<div class="chat-container">
+  <div class="chat-header">
+    <div class="header-title">
+      <i class="fas fa-robot"></i>
+      <h1>🤖 Kiayi Chat · <span>نقاش فقهي</span></h1>
+      <span><i class="fas fa-book"></i> Fiqih Syafi'i</span>
+    </div>
+    <div class="kitab-ref">
+      <i class="fas fa-scroll"></i> راجع : سفينة النجا · مبادئ الفقهية · الياقوت النفيس
+    </div>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <div class="message bot-message">
+      <div class="bubble">
+        <i class="fas fa-hand-peace"></i> <strong>Bismillāh.</strong> Assalamu‘alaikum wr. wb.<br>
+        Ana <strong>Kiayi Chat</strong> yang berbicara dengan <em>bahasa kitab</em> dan berpijak pada <strong>Safinatun Naja, Mabadi Al-Fiqhiyyah, & Al-Yaqut An-Nafis</strong>.  
+        Tanyakanlah perkara thaharah, shalat, najis, wudhu, mandi, atau hukum fardhu ‘ain. InsyaAllah ana jawab dengan manhaj salaf dan uslub kitab kuning. 
+        <div class="arabic-sample">﴿ فَاسْأَلُوا أَهْلَ الذِّكْرِ ﴾</div>
+      </div>
+      <div class="message-time">Baru saja · kitab rujukan</div>
+    </div>
+  </div>
+
+  <div class="chat-input-area">
+    <input type="text" id="userInput" placeholder="Tanyakan masalah fiqih... contoh: 'Bagaimana wudhu yang sah menurut Safinatun Naja?' atau 'Apa saja yang membatalkan puasa?'" autocomplete="off">
+    <button id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+  </div>
+  
+  <div class="footer-doa">
+    <i class="fas fa-mosque"></i> Durūs al-fiqh min kutub al-mu‘tabarah | Jawaban dengan gaya bahasa kitab & istilah ulama
+  </div>
+  
+  <div class="developer-credit">
+    <i class="fas fa-code"></i> AI ini dikembangkan oleh <strong>Thohir</strong> | <i class="fas fa-laptop-code"></i> Pengembang: Thohir
+  </div>
+</div>
+
+<script>
+  // ========== AI CHATBOT BERBAHASA KITAB ==========
+  // Sumber: Safinatun Naja, Mabadi Al-Fiqhiyyah, Al-Yaqut An-Nafis.
+  // Fungsi: merespon pertanyaan dengan nuansa gaya ulama & istilah fiqih, plus rujukan kitab.
+  // Dikembangkan oleh Thohir
+  
+  function getBotReply(userMessage) {
+    const lowerMsg = userMessage.toLowerCase();
+    
+    // Helper untuk pengecekan kata kunci
+    const contains = (arr) => arr.some(kata => lowerMsg.includes(kata.toLowerCase()));
+    
+    // 1. Wudhu / thaharah
+    if (contains(["wudhu", "wudu", "berwudhu", "membatalkan wudhu", "batal wudhu", "najis", "hadats kecil", "hadas kecil"])) {
+      if (contains(["batal", "membatalkan", "pembatal", "apa saja batal"])) {
+        return "Qāla Shaykhān fī Safīnat an-Najā: Pembatal wudhu ada enam perkara: (1) Keluar sesuatu dari qubul atau dubur (kencing, berak, kentut), (2) Tidur nyenyak yang tidak menetap pantatnya, (3) Hilang akal karena gila, pingsan atau mabuk, (4) Bersentuhan kulit laki-laki dan perempuan yang bukan mahram tanpa penghalang, (5) Menyentuh kemaluan manusia dengan telapak tangan, (6) Murtad. Wallāhu a‘lam, ini menurut madzhab Syāfi‘ī. — Lihat juga Mabadi: hadas kecil wajib wudhu.";
+      } else if (contains(["cara wudhu", "tata cara", "sunnah wudhu", "rukun wudhu"])) {
+        return "فَإِذَا أَرَدْتَ الْوُضُوءَ : Niat dalam hati, lalu basuh telapak tangan, berkumur, istinsyāq (hirup air ke hidung), basuh wajah, basuh kedua tangan hingga siku, usap sebagian kepala, basuh kedua kaki hingga mata kaki, tertib. Menurut kitab Al-Yaqūt an-Nafīs, disunnahkan pula membaca basmalah, bersiwak, dan mendahulukan kanan. 'Wa lā yasihhu al-wudhū illā bi al-niyyah' sebagaimana matan Safinah.";
+      } else {
+        return "Dalam <em>Safinatun Naja</em> dan <em>Mabadi</em> disebutkan bahwa wudhu adalah syarat sah shalat. Hadats kecil mengharuskan wudhu. Apabila engkau ragu batal, maka asalnya suci hingga yakin batal. Qāla al-‘allāmah: 'Kesucian adalah separuh iman.' Maka jagalah wudhu, karena para salaf gemar dalam keadaan wudhu.";
+      }
+    }
+    
+    // 2. Shalat & kewajiban
+    else if (contains(["shalat", "salat", "sholat", "rukun shalat", "syarat shalat", "wajib shalat", "fardhu shalat"])) {
+      if (contains(["syarat wajib", "syarat sah", "rukun", "syarat"])) {
+        return "Menurut <strong>Al-Yaqūt an-Nafīs</strong> dan <strong>Safinah</strong>, syarat wajib shalat: Islam, baligh, berakal, suci dari haid/nifas. Adapun syarat sah: suci badan, pakaian, tempat dari najis, menutup aurat, masuk waktu, menghadap kiblat, niat. Rukun shalat ada 17 atau 18 rinci. Yang paling diingat: takbiratul ihram, berdiri (bagi yang mampu), membaca al-Fatihah, ruku', i'tidal, sujud, duduk antara dua sujud, tahiyat akhir, salam, tertib. — Lafazh kitab: 'Wa arkanu al-shalati khamsata 'asyara ....' ";
+      } else if (contains(["batal shalat", "membatalkan", "pembatal shalat"])) {
+        return "Batal shalat sebagaimana dalam <em>Mabadi Al-Fiqhiyyah</em> dan <em>Safinah</em> antara lain: berhadats, terbuka aurat sengaja, berbicara dengan sengaja, bergerak tiga kali berturut-turut, makan atau minum, tertawa terbahak-bahak, murtad, dan menghadap selain kiblat karena lalai. Wal-'afwu an al-makruh, jagalah kekhusyukan.";
+      } else {
+        return "Hadits riwayat Muslim: 'Pertama yang dihisab pada hamba adalah shalat.' Maka shalat lima waktu adalah tiang agama. Para muallif kitab <strong>Safinatun Naja</strong> dan <strong>Al-Yaqut</strong> menjelaskan bahwa meninggalkan shalat sengaja adalah dosa besar, bahkan menurut qaul ashah kafir? Tidak, hanya murtad jika mengingkari kewajiban. Namun, wajib qadha. Alangkah baiknya jamaah dan menjaga shalat berjamaah di masjid.";
+      }
+    }
+    
+    // 3. Najis & bersuci (thaharah)
+    else if (contains(["najis", "jenis najis", "cara mensucikan", "najis mughallazah", "najis mukhoffafah", "najis mutawassithah"])) {
+      return "Dalam kitab <strong>Safinatun Naja</strong> dan <strong>Al-Yaqut</strong>: Najis terbagi tiga. <strong>Mughallazah</strong> (berat) seperti anjing dan babi — cara mensucikan: dibasuh 7 kali dengan air, salah satunya dengan tanah. <strong>Mutawassithah</strong> (sedang) seperti kencing, darah, bangkai — cukup dibasuh hingga hilang 'ain, warna, bau, rasa. <strong>Mukhaffafah</strong> (ringan) seperti air kencing bayi laki-laki yang belum makan selain ASI — cukup diperciki air. Qāla al-Syāthirī: 'Kesucian adalah kunci shalat, maka perhatikan najis pada badan, pakaian, dan tempat.'";
+    }
+    
+    // 4. Puasa & Ramadhan
+    else if (contains(["puasa", "ramadhan", "batal puasa", "syarat puasa", "rukun puasa"])) {
+      return "Bismillah. Puasa Ramadhan fardhu 'ain atas muslim baligh berakal. Rukun puasa: niat di malam hari dan menahan diri dari hal-hal yang membatalkan sejak terbit fajar hingga terbenam matahari. Pembatal puasa menurut <em>Mabadi Al-Fiqhiyyah</em>: makan, minum, jimak, muntah sengaja, keluar mani karena onani, haid/nifas, murtad, dll. Wajib qadha dan kaffarah jika membatalkan tanpa udzur di Ramadhan. Allahu a'lam, dianjurkan sahur dan menyegerakan ifthar.";
+    }
+    
+    // 5. Zakat & Haji (umum)
+    else if (contains(["zakat", "fitrah", "mal", "haji", "umrah"])) {
+      if (contains(["zakat", "fitrah", "mal"])) {
+        return "Zakat adalah rukun Islam ketiga. Wajib zakat mal apabila mencapai nishab dan haul (kecuali zakat pertanian, rikaz). Nishab emas 20 dinar, perak 200 dirham. Zakat fitrah wajib setiap muslim yang memiliki kelebihan makanan pada malam idul fitri. Dalam <em>Al-Yaqut an-Nafis</em> dijelaskan 8 golongan penerima zakat. Adapun zakat pertanian dikeluarkan saat panen jika mencapai wasaq. Lillahi ta'ala.";
+      } else {
+        return "Haji wajib sekali seumur bagi yang mampu. Rukun haji: ihram, wukuf di Arafah, thawaf ifadhah, sa'i, tahallul, tertib. Wajib haji seperti mabit di Muzdalifah dan Mina, melontar jumrah. Semoga Allah mudahkan kita ke Baitullah, amin. Wa haadzaa maa warada fī <em>Safīnah</em>.";
+      }
+    }
+    
+    // 6. Aurat & berpakaian
+    else if (contains(["aurat", "menutup aurat", "batasan aurat"])) {
+      return "Aurat laki-laki menurut madzhab Syafi'i antara pusar hingga lutut (lutut termasuk aurat). Perempuan merdeka: seluruh tubuh kecuali wajah dan telapak tangan (menurut qaul ashah). Aurat di hadapan mahram dan suami berbeda. Para ulama dari kitab <strong>Mabadi</strong> berkata: 'Wajib menutup aurat dalam shalat dan di luar shalat jika dilihat ajnabi.' Wallahu a'lam, inilah dasar dari Al-Yaqut.";
+    }
+    
+    // 7. Tayamum
+    else if (contains(["tayamum", "tayammum"])) {
+      return "Tayamum adalah pengganti wudhu atau mandi ketika tidak ada air atau sakit. Syaratnya: masuk waktu, debu suci, niat, usap wajah dan kedua telapak tangan. Dalam <strong>Safinatun Naja</strong> disebutkan: 'فَيَضْرِبُ بِيَدَيْهِ عَلَى التُّرَابِ ضَرْبَةً وَاحِدَةً ثُمَّ يَمْسَحُ وَجْهَهُ وَكَفَّيْهِ' — sekali tepukan lalu usap wajah dan punggung telapak tangan hingga pergelangan.";
+    }
+    
+    // 8. Mandi wajib (junub)
+    else if (contains(["mandi junub", "mandi wajib", "hadats besar", "berjunub"])) {
+      return "Penyebab mandi wajib: keluar mani karena syahwat, bersetubuh meski tanpa keluar, haid, nifas, dan wiladah (melahirkan). Rukun mandi: niat dan meratakan air ke seluruh rambut/kulit. Sunnah mandi: membaca basmalah, membasuh kedua tangan sebelum masuk bak mandi, membersihkan kotoran, berwudhu seperti untuk shalat kemudian mengguyur kepala tiga kali. Kitab <em>Al-Yaqut an-Nafis</em> mengingatkan agar air merata ke lipatan kulit. Wallahu a'lam.";
+    }
+    
+    // 9. Berkenalan dengan ketiga kitab
+    else if (contains(["kitab safinatun naja", "safinatun naja", "safinah", "pengarang safinah"])) {
+      return "Safinatun Naja (سفينة النجا) karangan Syaikh Salim bin Sumair al-Hadhrami. Kitab dasar fiqih syafi'i yang membahas rukun Islam, thaharah, shalat, zakat, puasa, haji. Sangat masyhur di pesantren. Matan ringkas namun padat. Ruh-nya mengajarkan keselamatan dari api neraka dengan memperbaiki ibadah.";
+    }
+    else if (contains(["mabadi al-fiqhiyyah", "mabadi"])) {
+      return "Mabādi’ al-Fiqhiyyah (مبادئ الفقهية) disusun oleh Umar Abdul Jabbaar atau versi populer dari Syaikh Umar Baradja. Buku ini gaya soal-jawab, mudah dipahami pemula. Menjelaskan kaidah fiqih, thaharah, shalat, puasa, muamalah dasar. Sering dijadikan pengantar sebelum mempelajari matan seperti Safinah.";
+    }
+    else if (contains(["al-yaqut an-nafis", "yaqut an-nafis", "al yaqut"])) {
+      return "Al-Yāqūt an-Nafīs (الياقوت النفيس) karya al-Imam Ahmad bin Umar Asy-Syathiri. Kitab menengah yang lebih detail dibanding Safinah, memuat fiqih ibadah, munakahat, dan muamalah. Sangat bernilai seperti yaqut (permata). Banyak dikaji di Hadramaut dan Indonesia.";
+    }
+    
+    // 10. Salam & sapa
+    else if (contains(["assalamu", "salam", "halo", "hai", "hay", "kiayi", "bot"])) {
+      return "Wa‘alaikumussalam warahmatullāh. Ana Kiayi Chat yang senantiasa belajar bersama Anda dari khazanah Safinatun Naja, Mabadi, dan Yaqut. Silakan bertanya seputar fiqih ibadah, insyaAllah dijawab dengan uslub kitab dan rujukan jelas.";
+    }
+    
+    // 11. Terimakasih / pujian
+    else if (contains(["terima kasih", "syukron", "jazaakallah", "barakallah", "makasih"])) {
+      return "Syukron jaziilan, jazaakallah khairan. Semoga Allah membarakahi ilmu kita. 'Man yuridillahu bihi khairan yufaqqihhu fiddin' — barang siapa dikehendaki kebaikan oleh Allah, maka dia akan dipahamkan dalam agama. Aamiin.";
+    }
+    
+    // 12. Default dengan gaya kitab menjawab secara bijak
+    else {
+      return "Masalah yang anda tanyakan belum tafaṣṣil dalam ingatanku saat ini. Akan tetapi, dalam kitab <strong>Safinatun Naja</strong>, <strong>Mabadi Al-Fiqhiyyah</strong>, dan <strong>Al-Yaqut an-Nafis</strong> terdapat kaidah umum: 'الأصل في الأشياء الإباحة حتى يقوم دليل على الخلاف' dalam ibadah prinsipnya tidak boleh kecuali ada dalil. Jika terkait fiqih praktis, coba tanyakan dengan lebih spesifik (contoh: wudhu, najis, shalat, zakat). Fa-inni a‘lamu bi al-qalīl min dhalik, wallāhu ta‘ālā a‘lam bi aṣ-ṣawāb.";
+    }
+  }
+  
+  // DOM elements
+  const chatMessagesDiv = document.getElementById('chatMessages');
+  const userInput = document.getElementById('userInput');
+  const sendBtn = document.getElementById('sendBtn');
+  
+  function addMessage(text, isUser) {
+    const messageDiv = document.createElement('div');
+    messageDiv.classList.add('message');
+    messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+    
+    const bubble = document.createElement('div');
+    bubble.classList.add('bubble');
+    bubble.innerHTML = isUser ? text : text; // bot sudah support html
+    
+    const timeSpan = document.createElement('div');
+    timeSpan.classList.add('message-time');
+    const now = new Date();
+    timeSpan.innerText = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    
+    messageDiv.appendChild(bubble);
+    messageDiv.appendChild(timeSpan);
+    chatMessagesDiv.appendChild(messageDiv);
+    chatMessagesDiv.scrollTop = chatMessagesDiv.scrollHeight;
+  }
+  
+  function handleSendMessage() {
+    let msg = userInput.value.trim();
+    if (msg === "") return;
+    addMessage(msg, true);
+    userInput.value = "";
+    // Simulasi "AI sedang mengetik..."
+    const typingIndicator = document.createElement('div');
+    typingIndicator.classList.add('message', 'bot-message');
+    typingIndicator.id = "typingIndicator";
+    typingIndicator.innerHTML = `<div class="bubble" style="background:#e9e0cf; font-style:italic;"><i class="fas fa-ellipsis-h"></i> Kiayi sedang menelaah kitab...</div>`;
+    chatMessagesDiv.appendChild(typingIndicator);
+    chatMessagesDiv.scrollTop = chatMessagesDiv.scrollHeight;
+    
+    setTimeout(() => {
+      const botReply = getBotReply(msg);
+      const indicator = document.getElementById("typingIndicator");
+      if(indicator) indicator.remove();
+      addMessage(botReply, false);
+    }, 400);
+  }
+  
+  sendBtn.addEventListener('click', handleSendMessage);
+  userInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') handleSendMessage();
+  });
+</script>
+</body>
+</html>
